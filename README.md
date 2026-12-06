@@ -120,3 +120,10 @@ GitHub: https://github.com/SubhajitAdhikary2005
 ## Project Status
 
 Developed as a final-year B.Tech portfolio project.
+
+
+## Screenshots
+
+### Admin Dashboard
+
+![Admin Dashboard](screenshots/admin_dashboard.png)
