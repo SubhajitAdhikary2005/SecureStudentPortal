@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Add Student</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <header>
+        <h1>Secure Student Portal</h1>
+        <p>Add New Student</p>
+    </header>
+
+    <main class="container">
+
+        <div class="dashboard-card">
+
+            <h2>Student Registration Form</h2>
+
+            {% if message %}
+                <p class="message">{{ message }}</p>
+            {% endif %}
+
+            <form action="{{ url_for('add_student') }}" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <label>Full Name</label>
+                <input type="text" name="full_name" required>
+
+                <label>Roll Number</label>
+                <input type="text" name="roll_number" required>
+
+                <label>Department</label>
+                <input type="text" name="department" required>
+
+                <label>Email Address</label>
+                <input type="email" name="email" required>
+
+                <label>Temporary Password</label>
+                <input type="password" name="password"
+                       minlength="8" required>
+
+                <button type="submit">Add Student</button>
+
+            </form>
+
+            <p>
+                <a href="{{ url_for('admin_dashboard') }}">
+                    Back to Admin Dashboard
+                </a>
+            </p>
+
+        </div>
+
+    </main>
+
+</body>
+</html>

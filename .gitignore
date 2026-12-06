@@ -1,0 +1,10 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+instance/
+security.log
+app_day*_backup.py
+.vscode/
+inspect_results.py
+view_database.py

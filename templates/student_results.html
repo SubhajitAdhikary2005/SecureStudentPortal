@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Academic Results</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+          <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+    <div class="results-container">
+
+        <h1>My Academic Results</h1>
+        <p class="results-subtitle">
+            View your semester-wise academic performance
+        </p>
+                <!-- Overall CGPA -->
+        <div class="cgpa-card">
+
+            <h2>Overall CGPA</h2>
+
+            {% if cgpa is not none %}
+                <div class="cgpa-value">
+                    {{ "%.2f"|format(cgpa) }}
+                </div>
+            {% else %}
+                <p>No academic results available.</p>
+            {% endif %}
+
+            <p>Cumulative Grade Point Average</p>
+
+        </div>
+                <!-- Year-wise YGPA -->
+        <h2>Year-wise Performance</h2>
+
+        {% if yearly_sgpas %}
+
+        <div class="sgpa-grid">
+
+            {% for item in yearly_sgpas %}
+
+            <div class="sgpa-card">
+
+                <h3>Academic Year {{ item.academic_year }}</h3>
+
+                <div class="sgpa-value">
+                    {{ "%.2f"|format(item.ygpa) }}
+                </div>
+
+                <p>YGPA</p>
+
+                <p>
+                    Total Credits: {{ item.total_credits }}
+                </p>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        {% else %}
+
+        <p>No yearly academic results available.</p>
+
+        {% endif %}
+
+        <!-- Semester-wise SGPA Chart -->
+        <h2>Semester-wise SGPA Analysis</h2>
+
+        <div class="chart-container">
+            <canvas id="sgpaChart"></canvas>
+        </div>
+        <!-- Year-wise YGPA Chart -->
+        <h2>Year-wise YGPA Analysis</h2>
+
+        <div class="chart-container">
+            <canvas id="ygpaChart"></canvas>
+        </div>
+
+        <!-- Semester-wise SGPA -->
+        <h2>Semester Performance</h2>
+
+        {% if semester_sgpas %}
+
+        <div class="sgpa-grid">
+
+            {% for item in semester_sgpas %}
+
+            <div class="sgpa-card">
+
+                <h3>Semester {{ item.semester }}</h3>
+
+                <p class="academic-year">
+                    Academic Year: {{ item.academic_year }}
+                </p>
+
+                <div class="sgpa-value">
+                    {{ "%.2f"|format(item.sgpa) }}
+                </div>
+
+                <p>SGPA</p>
+
+                <p>
+                    Total Credits: {{ item.total_credits }}
+                </p>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        {% else %}
+
+        <p>No academic results available yet.</p>
+
+        {% endif %}
+
+
+            <!-- Subject-wise Results -->
+                {% if selected_semester == "all" %}
+                    <h2>Subject-wise Results — All Semesters</h2>
+                {% else %}
+                    <h2>Subject-wise Results — Semester {{ selected_semester }}</h2>
+                {% endif %}
+
+        <!-- Semester Filter -->
+        <form method="GET"
+              action="{{ url_for('student_results') }}"
+              class="semester-filter">
+
+            <label for="semester">Select Semester:</label>
+
+            <select name="semester" id="semester">
+
+                <option value="all"
+                    {% if selected_semester == "all" %}
+                        selected
+                    {% endif %}>
+                    All Semesters
+                </option>
+
+                {% for sem in range(1, 9) %}
+
+                <option value="{{ sem }}"
+                    {% if selected_semester == sem|string %}
+                        selected
+                    {% endif %}>
+                    Semester {{ sem }}
+                </option>
+
+                {% endfor %}
+
+            </select>
+
+            <button type="submit">Filter Results</button>
+            <a href="{{ url_for('student_results') }}" class="clear-filter">
+                Clear Filter
+            </a>
+
+        </form>
+
+        {% if results %}
+
+        <div class="table-wrapper">
+
+            <table class="results-table">
+
+                <thead>
+                    <tr>
+                        <th>Semester</th>
+                        <th>Subject Code</th>
+                        <th>Subject Name</th>
+                        <th>Grade</th>
+                        <th>Grade Point</th>
+                        <th>Credits</th>
+                        <th>Credit Points</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for result in results %}
+
+                    <tr>
+                        <td>{{ result.semester }}</td>
+                        <td>{{ result.subject_code }}</td>
+                        <td>{{ result.subject_name }}</td>
+                        <td>{{ result.letter_grade }}</td>
+                        <td>{{ result.grade_point }}</td>
+                        <td>{{ result.credits }}</td>
+                        <td>{{ result.credit_points }}</td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <p>No subject results found.</p>
+
+        {% endif %}
+
+        <a href="{{ url_for('dashboard') }}"
+           class="back-button">
+            Back to Dashboard
+        </a>
+
+    </div>
+    <!-- SGPA Chart JavaScript -->
+<script>
+    const sgpaLabels = [
+        {% for item in semester_sgpas %}
+            "Semester {{ item.semester }}"{% if not loop.last %},{% endif %}
+        {% endfor %}
+    ];
+
+    const sgpaValues = [
+        {% for item in semester_sgpas %}
+            {{ item.sgpa }}{% if not loop.last %},{% endif %}
+        {% endfor %}
+    ];
+
+    const sgpaCanvas = document.getElementById("sgpaChart");
+
+    if (sgpaCanvas && sgpaLabels.length > 0) {
+        new Chart(sgpaCanvas, {
+            type: "bar",
+
+            data: {
+                labels: sgpaLabels,
+
+                datasets: [{
+                    label: "SGPA",
+                    data: sgpaValues,
+                    backgroundColor: "#3b82f6",
+                    borderColor: "#1d4ed8",
+                    borderWidth: 1,
+                    borderRadius: 6
+                }]
+            },
+
+            options: {
+                responsive: true,
+
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        min: 0,
+                        max: 10,
+                        title: {
+                            display: true,
+                            text: "SGPA"
+                        }
+                    },
+
+                    x: {
+                        title: {
+                            display: true,
+                            text: "Semester"
+                        }
+                    }
+                }
+            }
+        });
+    }
+</script>
+<!-- YGPA Chart JavaScript -->
+<script>
+    const ygpaLabels = [
+        {% for item in yearly_sgpas %}
+            "Academic Year {{ item.academic_year }}"{% if not loop.last %},{% endif %}
+        {% endfor %}
+    ];
+
+    const ygpaValues = [
+        {% for item in yearly_sgpas %}
+            {{ item.ygpa }}{% if not loop.last %},{% endif %}
+        {% endfor %}
+    ];
+
+    const ygpaCanvas = document.getElementById("ygpaChart");
+
+    if (ygpaCanvas && ygpaLabels.length > 0) {
+        new Chart(ygpaCanvas, {
+            type: "bar",
+
+            data: {
+                labels: ygpaLabels,
+
+                datasets: [{
+                    label: "YGPA",
+                    data: ygpaValues,
+                    backgroundColor: "#16a34a",
+                    borderColor: "#15803d",
+                    borderWidth: 1,
+                    borderRadius: 6
+                }]
+            },
+
+            options: {
+                responsive: true,
+
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        min: 0,
+                        max: 10,
+                        title: {
+                            display: true,
+                            text: "YGPA"
+                        }
+                    },
+
+                    x: {
+                        title: {
+                            display: true,
+                            text: "Academic Year"
+                        }
+                    }
+                }
+            }
+        });
+    }
+</script>
+
+</body>
+</html>

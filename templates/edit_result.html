@@ -1,0 +1,73 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Academic Result</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <header>
+        <h1>Secure Student Portal</h1>
+        <p>Admin - Edit Academic Result</p>
+    </header>
+
+    <main class="container">
+
+        <div class="dashboard-card">
+
+            <h2>Edit Academic Result</h2>
+
+            <form method="POST">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <label>Semester:</label>
+                <input type="number" name="semester"
+                       min="1" max="8"
+                       value="{{ result['semester'] }}" required>
+
+                <label>Academic Year:</label>
+                <input type="text" name="academic_year"
+                       value="{{ result['academic_year'] }}" required>
+
+                <label>Subject Code:</label>
+                <input type="text" name="subject_code"
+                       value="{{ result['subject_code'] }}" required>
+
+                <label>Subject Name:</label>
+                <input type="text" name="subject_name"
+                       value="{{ result['subject_name'] }}" required>
+
+                <label>Credits:</label>
+                <input type="number" name="credits"
+                       step="0.1" min="0.1"
+                       value="{{ result['credits'] }}" required>
+
+                <label>Letter Grade:</label>
+                <select name="letter_grade" required>
+                    {% for grade in ["O", "E", "A", "B", "C", "D", "F", "I"] %}
+                        <option value="{{ grade }}"
+                            {% if result['letter_grade'] == grade %}selected{% endif %}>
+                            {{ grade }}
+                        </option>
+                    {% endfor %}
+                </select>
+
+                <button type="submit">Update Result</button>
+
+            </form>
+
+        </div>
+
+    </main>
+
+</body>
+</html>

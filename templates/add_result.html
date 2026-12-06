@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Add Academic Results</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <div class="result-form-container">
+
+        <h1>Add Academic Results</h1>
+
+        <p>Admin Panel - Student Academic Records</p>
+
+        <!-- Error Message -->
+        {% if error %}
+            <div class="error-message">
+                {{ error }}
+            </div>
+        {% endif %}
+
+        <!-- Success Message -->
+        {% if success %}
+            <div class="success-message">
+                {{ success }}
+            </div>
+        {% endif %}
+
+        <form method="POST"action="{{ url_for('admin_add_result') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <!-- Select Student -->
+            <label for="student_id">Select Student</label>
+
+            <select name="student_id" id="student_id" required>
+
+                <option value="">-- Select Student --</option>
+
+                {% for student in students %}
+
+                    <option value="{{ student['id'] }}">
+                        {{ student['full_name'] }}
+                        ({{ student['roll_number'] }})
+                    </option>
+
+                {% endfor %}
+
+            </select>
+
+
+            <!-- Semester -->
+            <label for="semester">Semester</label>
+
+            <select name="semester" id="semester" required>
+
+                <option value="">-- Select Semester --</option>
+
+                {% for i in range(1, 9) %}
+
+                    <option value="{{ i }}">
+                        Semester {{ i }}
+                    </option>
+
+                {% endfor %}
+
+            </select>
+
+
+            <!-- Academic Year -->
+            <label for="academic_year">Academic Year</label>
+
+            <input type="text"
+                   name="academic_year"
+                   id="academic_year"
+                   placeholder="Example: 2025-26"
+                   required>
+
+
+            <!-- Subject Code -->
+            <label for="subject_code">Subject Code</label>
+
+            <input type="text"
+                   name="subject_code"
+                   id="subject_code"
+                   placeholder="Example: PCC-CS601"
+                   required>
+
+
+            <!-- Subject Name -->
+            <label for="subject_name">Subject Name</label>
+
+            <input type="text"
+                   name="subject_name"
+                   id="subject_name"
+                   placeholder="Enter subject name"
+                   required>
+
+
+            <!-- Grade -->
+            <label for="letter_grade">Letter Grade</label>
+
+            <select name="letter_grade"
+                    id="letter_grade"
+                    required>
+
+                <option value="">-- Select Grade --</option>
+
+                <option value="O">O - Outstanding (10)</option>
+                <option value="E">E - Excellent (9)</option>
+                <option value="A">A - Very Good (8)</option>
+                <option value="B">B - Good (7)</option>
+                <option value="C">C - Fair (6)</option>
+                <option value="D">D - Below Average (5)</option>
+                <option value="F">F - Failed (2)</option>
+                <option value="I">I - Incomplete (2)</option>
+
+            </select>
+
+
+            <!-- Credits -->
+            <label for="credits">Subject Credits</label>
+
+            <input type="number"
+                   name="credits"
+                   id="credits"
+                   step="0.5"
+                   min="0.5"
+                   placeholder="Example: 3"
+                   required>
+
+
+            <!-- Submit -->
+            <button type="submit">
+                Save Academic Result
+            </button>
+
+        </form>
+
+        <br>
+
+        <a href="{{ url_for('admin_dashboard') }}">
+            Back to Admin Dashboard
+        </a>
+
+    </div>
+
+</body>
+</html>
